@@ -60,13 +60,6 @@ if [[ -o interactive && -o zle && -t 1 ]] && (( $+commands[starship] )); then
     _ftl_prompt_expand() {
       emulate -L zsh
       setopt prompt_subst
-      # In iTerm2, render the prompt marks into the kept copy so the first real prompt has
-      # them like every later one (starship picks them up from these variables, see the
-      # env_var segments in starship.toml); they are stripped from the instant prompt that is
-      # drawn here, which has never carried marks.
-      if [[ -n "${ITERM_SESSION_ID:-}" ]]; then
-        local -x _STARSHIP_ITERM2_MARK_A=$'\e]133;A\a' _STARSHIP_ITERM2_MARK_B=$'\e]133;B\a'
-      fi
       typeset -g _ftl_first_ps1=${(e)1}
       print -nr -- ${(%)${_ftl_first_ps1//$'\e]133;'[AB]$'\a'/}}
     }
@@ -920,12 +913,6 @@ if [[ -n "${ITERM_SESSION_ID:-}" ]]; then
   precmd_functions=(_iterm2_precmd_before "${precmd_functions[@]:-}")
   precmd_functions+=(_iterm2_precmd_after)
   preexec_functions+=(_iterm2_preexec)
-
-  # Hand the mark escape sequences to starship's env_var modules (see [env_var.ITERM2_MARK_A]
-  # in starship.toml). Exported only here -- inside iTerm2 and after .zshrc has finished
-  # loading -- so no marks appear in other terminals or during shell initialization.
-  export _STARSHIP_ITERM2_MARK_A=$'\e]133;A\a'
-  export _STARSHIP_ITERM2_MARK_B=$'\e]133;B\a'
 
   # Output mark A manually for the initial prompt that's already visible.
   # This ensures the very first prompt (which appeared during .zshrc loading) has marks,

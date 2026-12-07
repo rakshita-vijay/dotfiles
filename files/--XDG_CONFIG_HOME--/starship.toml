@@ -33,7 +33,7 @@ add_newline = false
 command_timeout = 1000
 
 # ── Left prompt ───────────────────────────────────────────────────────────────
-# Segment order: iterm2 mark A -> os -> directory -> git_branch -> git_size -> git_status -> git_state -> iterm2 mark B -> character
+# Segment order: os -> directory -> git_branch -> git_size -> git_status -> git_state -> character
 # Arrow separators transition: white -> blue -> green -> (yellow if dirty) -> terminal default
 #
 # Design:
@@ -52,15 +52,12 @@ command_timeout = 1000
 # - Clean but ahead/behind: green branch -> size -> yellow symbols (⇡/⇣) -> yellow arrow
 # - Dirty & ahead/behind: green branch -> size -> yellow symbols -> yellow arrow -> yellow ahead/behind -> yellow arrow
 #
-# Performance: Built-in Rust modules only (zero forks, gitoxide-based). The repo-size and
-# iTerm2-mark segments are env_var modules fed by .zshrc (see [env_var.GIT_SIZE] and
-# [env_var.ITERM2_MARK_A] below) because every 'custom' module forks a shell per prompt
+# Performance: Built-in Rust modules only (zero forks, gitoxide-based). The repo-size is env_var modules
+# fed by .zshrc (see [env_var.GIT_SIZE] below) because every 'custom' module forks a shell per prompt
 # ('when' and 'command' each fork one), which dominated the prompt render time.
 #
-# iTerm2 shell integration: mark A (prompt start) + mark B (prompt end) output by starship (via env_var).
 # Newline output in precmd hook (runs before starship).
 format = """
-${env_var.ITERM2_MARK_A}\
 [$os](bg:white fg:black)\
 [\uE0B0](fg:white bg:blue)\
 [$directory](bg:blue fg:#e4e4e4)\
@@ -68,14 +65,12 @@ $git_branch\
 ${env_var.GIT_SIZE}\
 $git_status\
 $git_state\
-${env_var.ITERM2_MARK_B}\
 $character"""
 
 # ── Transient prompt (starship-ftl) ───────────────────────────────────────────
 # What a finished command line collapses to (see 'ftl-transient on' in .zshrc, which looks
 # for a profile of this name). The character module keeps the success/error colors, so the
 # status of each command stays visible in scrollback. Rendered once per prompt in precmd.
-# The iTerm2 prompt marks of the full prompt are not part of this profile.
 # Transient profile (FTL commands) is commented out because including it would show
 # just the success/error character in the prompt, which collapses to an almost-empty
 # transient and makes the right prompt disappear. This keeps the duration/status/time
@@ -228,30 +223,6 @@ up_to_date = "[\uE0B0](fg:green)"
 [env_var.GIT_SIZE]
 variable = "_STARSHIP_GIT_SIZE"
 format = "[$env_value ](bg:green fg:black)"
-
-# ── iTerm2 shell integration marks A and B (env_var, populated by .zshrc) ────
-# Mark A (prompt start) and mark B (prompt end) for iTerm2 shell integration.
-# Newline output in precmd hook (runs before starship renders).
-# Marks C/D (command start/end) output in preexec/precmd hooks in .zshrc.
-#
-# The complete set of 4 marks enables full iTerm2 features:
-#   - Command output selection (⌘⇧A)
-#   - Mark navigation/cycling (⌘↑ / ⌘↓ with wraparound)
-#   - Shell integration features without iTerm2's auto-detection
-#
-# The escape sequences are exported once by .zshrc's iTerm2 block as
-# '_STARSHIP_ITERM2_MARK_A' / '_STARSHIP_ITERM2_MARK_B', and only after .zshrc has
-# finished loading and only inside iTerm2, so an unset variable (anywhere else, or during
-# shell initialization) renders nothing. Using env_var instead of custom modules avoids
-# forking two shells per module per prompt.
-[env_var.ITERM2_MARK_A]
-variable = "_STARSHIP_ITERM2_MARK_A"
-format = "$env_value"
-
-[env_var.ITERM2_MARK_B]
-variable = "_STARSHIP_ITERM2_MARK_B"
-format = "$env_value"
-description = "iTerm2 prompt end mark (after visible prompt content)"
 
 # ── Exit status ───────────────────────────────────────────────────────────────
 # ✔ in bold green on zero exit; ✘ in bold red on non-zero exit.
